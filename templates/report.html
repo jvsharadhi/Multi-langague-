@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Report Summary | Health Connect{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← Dashboard</a>
+<section class="page-heading">
+  <p class="eyebrow">REPORT ANALYSIS</p>
+  <h1>Your complete report summary</h1>
+  <p class="muted">{{ report.original_name }} · {{ report.created_at[:16].replace('T',' ') }}</p>
+</section>
+
+<section class="card">
+  <div class="section-heading"><h2>Overall explanation in {{ report.language }}</h2><span class="icon">文</span></div>
+  <pre class="summary">{{ report.summary }}</pre>
+  <form action="{{ url_for('report_translate', report_id=report.id) }}" method="post" class="translate-form">
+    <label>Change summary language
+      <select name="language">
+        {% for lang in languages %}<option {% if lang == report.language %}selected{% endif %}>{{ lang }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="button secondary" type="submit">Translate full summary</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>All test results identified</h2>
+  {% if lab_results %}
+    <p class="muted">The app identifies test values it can confidently read from the extracted text. Always compare these with the original report.</p>
+    {% for item in lab_results %}
+      <article class="result-item" style="padding:14px 0;border-bottom:1px solid #e5e7eb">
+        <h3 style="margin:0 0 6px">{{ item.name }}</h3>
+        <p><strong>Result:</strong> {{ item.value }} {{ item.unit }}</p>
+        <p><strong>What it measures:</strong> {{ item.explanation }}</p>
+        {% if item.range %}<p><strong>Reference interval in report:</strong> {{ item.range }}</p>{% endif %}
+        <p><strong>Interpretation:</strong> {{ item.status }}</p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>The app could not confidently identify individual test values. Check the extracted text below; scanned PDFs may need OCR.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Extracted report text</h2>
+  <details><summary>View extracted text</summary><pre class="extracted">{{ report.extracted_text or "No text extracted." }}</pre></details>
+</section>
+<div class="disclaimer">This is an educational aid, not a diagnosis or treatment plan. A result outside a reference interval does not prove a disease. Verify values and discuss concerns with a qualified healthcare professional.</div>
+{% endblock %}
